@@ -11,8 +11,8 @@ fn main() {
     dotenvy::dotenv().ok();
 
     let window = WindowBuilder::new()
-        .with_title("File Server")
-        .with_inner_size(LogicalSize::new(960.0, 720.0));
+        .with_title("File Server v1.3")
+        .with_inner_size(LogicalSize::new(1080.0, 860.0));
 
     dioxus::LaunchBuilder::desktop()
         .with_cfg(Config::new().with_window(window))

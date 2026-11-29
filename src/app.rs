@@ -4,7 +4,7 @@ use dioxus::prelude::*;
 use std::time::Duration;
 
 const STYLE: &str = include_str!("../assets/style.css");
-const POLL_INTERVAL: Duration = Duration::from_secs(5);
+const POLL_INTERVAL: Duration = Duration::from_secs(1);
 
 #[component]
 pub fn App() -> Element {
