@@ -1,5 +1,5 @@
-use crate::progress::Progress;
 use super::api_url;
+use crate::progress::Progress;
 use std::{error::Error, path::PathBuf, sync::Arc};
 use tokio::{fs::File, io::AsyncWriteExt};
 

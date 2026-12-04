@@ -66,19 +66,122 @@ h2 {
     padding-top: 0;
 }
 
-.files h2 {
+.files-head {
     position: sticky;
     top: 0;
-    background: var(--card);
-    padding-top: 14px;
-    margin: 0;
-    padding-bottom: 10px;
     z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 10px;
+    background: var(--card);
+}
+
+.files-head h2 {
+    margin: 0;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 240px;
+    padding: 5px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.search:focus-within {
+    border-color: var(--accent);
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+    user-select: text;
+}
+
+.search-icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+}
+
+.empty {
+    padding: 32px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+.title {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+}
+
+.conn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.conn .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+}
+
+.conn.online .dot {
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(76, 195, 138, 0.18);
+}
+
+.conn.offline .dot {
+    background: var(--hot);
+    box-shadow: 0 0 0 3px rgba(239, 91, 91, 0.18);
+}
+
+.conn.online {
+    color: var(--ok);
+}
+
+.conn.offline {
+    color: var(--hot);
+}
+
+.conn .host {
+    margin-left: 4px;
+    color: var(--muted);
 }
 
 .count {
     margin-left: 8px;
     color: var(--accent);
+}
+
+.system {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.logo svg {
+    display: block;
+    width: 96px;
+    height: auto;
+    margin-right: 8px;
 }
 
 .sys-grid {
@@ -181,8 +284,96 @@ tr:hover td {
     background: rgba(255, 255, 255, 0.03);
 }
 
+th.sortable {
+    cursor: pointer;
+}
+
+th.sortable:hover {
+    color: var(--text);
+}
+
+.arrow {
+    display: inline-block;
+    width: 12px;
+    margin: 0 4px;
+    font-size: 9px;
+    color: var(--accent);
+}
+
 td.name {
     word-break: break-all;
+}
+
+.name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.badge {
+    flex: 0 0 auto;
+    width: 46px;
+    padding: 2px 0;
+    border: 1px solid;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+.row-actions {
+    display: inline-flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+tr:hover .row-actions,
+.row-actions:focus-within {
+    opacity: 1;
+}
+
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) {
+    color: var(--accent);
+    background: rgba(34, 184, 207, 0.1);
+}
+
+.icon-btn.danger:hover:not(:disabled) {
+    color: var(--hot);
+    background: rgba(239, 91, 91, 0.1);
+}
+
+.icon-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.icon-btn svg,
+.search-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.icon-btn svg {
+    width: 16px;
+    height: 16px;
 }
 
 .size {

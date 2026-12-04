@@ -1,9 +1,9 @@
 use crate::api::{
     delete::delete_file,
     download::download_file,
-    files::{get_all_files, FileEntry},
+    files::{FileEntry, get_all_files},
     rename::rename_file,
-    sys::{get_sys_info, SysEntry},
+    sys::{SysEntry, get_sys_info},
     upload::upload_file,
 };
 use crate::progress::Progress;
@@ -24,6 +24,7 @@ pub struct AppState {
     pub sys: Signal<Option<SysEntry>>,
     pub status: Signal<Status>,
     pub load_error: Signal<Option<String>>,
+    pub online: Signal<Option<bool>>,
 }
 
 impl AppState {
@@ -33,6 +34,7 @@ impl AppState {
             sys: Signal::new(None),
             status: Signal::new(Status::Idle),
             load_error: Signal::new(None),
+            online: Signal::new(None),
         }
     }
 
@@ -45,8 +47,12 @@ impl AppState {
             Ok(files) => {
                 self.files.set(files);
                 self.load_error.set(None);
+                self.online.set(Some(true));
             }
-            Err(e) => self.load_error.set(Some(e.to_string())),
+            Err(e) => {
+                self.load_error.set(Some(e.to_string()));
+                self.online.set(Some(false));
+            }
         }
     }
 
@@ -65,15 +71,19 @@ impl AppState {
             let name = handle.file_name();
 
             let progress = Arc::new(Progress::default());
-            self.status
-                .set(Status::Busy(format!("Uploading {name}"), Some(progress.clone())));
+            self.status.set(Status::Busy(
+                format!("Uploading {name}"),
+                Some(progress.clone()),
+            ));
 
             match upload_file(&path, progress).await {
                 Ok(_) => {
                     self.refresh_files().await;
                     self.status.set(Status::Done(format!("Uploaded {name}")));
                 }
-                Err(e) => self.status.set(Status::Failed(format!("Upload failed: {e}"))),
+                Err(e) => self
+                    .status
+                    .set(Status::Failed(format!("Upload failed: {e}"))),
             }
         });
     }
@@ -81,14 +91,18 @@ impl AppState {
     pub fn download(mut self, name: String) {
         spawn(async move {
             let progress = Arc::new(Progress::default());
-            self.status
-                .set(Status::Busy(format!("Downloading {name}"), Some(progress.clone())));
+            self.status.set(Status::Busy(
+                format!("Downloading {name}"),
+                Some(progress.clone()),
+            ));
 
             match download_file(&name, progress).await {
                 Ok(path) => self
                     .status
                     .set(Status::Done(format!("Saved to {}", path.display()))),
-                Err(e) => self.status.set(Status::Failed(format!("Download failed: {e}"))),
+                Err(e) => self
+                    .status
+                    .set(Status::Failed(format!("Download failed: {e}"))),
             }
         });
     }
@@ -99,39 +113,48 @@ impl AppState {
             return;
         }
         if new.is_empty() || new.contains('/') || new.contains('\\') {
-            self.status.set(Status::Failed(format!("Invalid file name: {new:?}")));
+            self.status
+                .set(Status::Failed(format!("Invalid file name: {new:?}")));
             return;
         }
         if self.files.read().iter().any(|f| f.name == new) {
-            self.status.set(Status::Failed(format!("{new} already exists")));
+            self.status
+                .set(Status::Failed(format!("{new} already exists")));
             return;
         }
 
         spawn(async move {
-            self.status.set(Status::Busy(format!("Renaming {old} → {new}"), None));
+            self.status
+                .set(Status::Busy(format!("Renaming {old} → {new}"), None));
 
             match rename_file(&old, &new).await {
                 Ok(()) => {
                     if let Some(f) = self.files.write().iter_mut().find(|f| f.name == old) {
                         f.name = new.clone();
                     }
-                    self.status.set(Status::Done(format!("Renamed {old} → {new}")));
+                    self.status
+                        .set(Status::Done(format!("Renamed {old} → {new}")));
                 }
-                Err(e) => self.status.set(Status::Failed(format!("Rename failed: {e}"))),
+                Err(e) => self
+                    .status
+                    .set(Status::Failed(format!("Rename failed: {e}"))),
             }
         });
     }
 
     pub fn delete(mut self, name: String) {
         spawn(async move {
-            self.status.set(Status::Busy(format!("Deleting {name}"), None));
+            self.status
+                .set(Status::Busy(format!("Deleting {name}"), None));
 
             match delete_file(&name).await {
                 Ok(()) => {
                     self.files.write().retain(|f| f.name != name);
                     self.status.set(Status::Done(format!("Deleted {name}")));
                 }
-                Err(e) => self.status.set(Status::Failed(format!("Delete failed: {e}"))),
+                Err(e) => self
+                    .status
+                    .set(Status::Failed(format!("Delete failed: {e}"))),
             }
         });
     }

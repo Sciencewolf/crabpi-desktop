@@ -1,11 +1,10 @@
+use super::api_url;
 use crate::progress::Progress;
 use futures_util::TryStreamExt;
-use reqwest::{multipart, Body};
-use super::api_url;
+use reqwest::{Body, multipart};
 use std::path::Path;
 use std::sync::Arc;
 use tokio_util::codec::{BytesCodec, FramedRead};
-
 
 pub async fn upload_file(
     path: &Path,
@@ -13,7 +12,9 @@ pub async fn upload_file(
 ) -> Result<serde_json::Value, Box<dyn std::error::Error + Send + Sync>> {
     let url = api_url() + "/files";
 
-    let file_name = path.file_name().and_then(|n| n.to_str())
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
         .ok_or("invalid file name")?
         .to_string();
 

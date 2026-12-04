@@ -1,5 +1,5 @@
-use serde::Deserialize;
 use super::api_url;
+use serde::Deserialize;
 use std::error::Error;
 
 #[derive(Debug, Deserialize)]

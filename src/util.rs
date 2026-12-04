@@ -21,6 +21,13 @@ pub fn level(value: f64, warn: f64, hot: f64) -> &'static str {
     }
 }
 
+pub fn ext_label(name: &str) -> String {
+    match Path::new(name).extension().and_then(|e| e.to_str()) {
+        Some(ext) if !ext.is_empty() => ext.chars().take(4).collect::<String>().to_uppercase(),
+        _ => "FILE".to_string(),
+    }
+}
+
 pub fn ext_color(name: &str) -> &'static str {
     let ext = Path::new(name)
         .extension()

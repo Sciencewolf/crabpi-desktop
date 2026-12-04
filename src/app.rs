@@ -1,3 +1,4 @@
+use crate::api::api_url;
 use crate::components::{files::FileList, status::StatusBar, system::SystemPanel};
 use crate::state::AppState;
 use dioxus::prelude::*;
@@ -25,12 +26,28 @@ pub fn App() -> Element {
     });
 
     let busy = state.is_busy();
+    let (conn, conn_label) = match *state.online.read() {
+        Some(true) => ("online", "Online"),
+        Some(false) => ("offline", "Offline"),
+        None => ("connecting", "Connecting…"),
+    };
+    let url = api_url();
+    let host = url
+        .trim_start_matches("https://")
+        .trim_start_matches("http://");
 
     rsx! {
         style { {STYLE} }
         div { class: "app",
             header { class: "header",
-                h1 { "File Server" }
+                div { class: "title",
+                    h1 { "File Server" }
+                    div { class: "conn {conn}",
+                        span { class: "dot" }
+                        "{conn_label}"
+                        span { class: "host", "{host}" }
+                    }
+                }
                 div {
                     button {
                         class: "btn",
