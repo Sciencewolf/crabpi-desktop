@@ -168,6 +168,12 @@ fn FileRow(name: ReadSignal<String>, size: u64) -> Element {
                     div { class: "row-actions",
                         button {
                             class: "icon-btn",
+                            title: "Share",
+                            onclick: move |_| state.share(name()),
+                            dangerous_inner_html: icons::SHARE,
+                        }
+                        button {
+                            class: "icon-btn",
                             title: "Download",
                             disabled: busy,
                             onclick: move |_| state.download(name()),

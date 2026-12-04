@@ -1,5 +1,7 @@
 use crate::api::api_url;
-use crate::components::{files::FileList, status::StatusBar, system::SystemPanel};
+use crate::components::{
+    files::FileList, share::ShareDialog, status::StatusBar, system::SystemPanel,
+};
 use crate::state::AppState;
 use dioxus::prelude::*;
 use std::time::Duration;
@@ -67,6 +69,7 @@ pub fn App() -> Element {
             SystemPanel {}
             FileList {}
             StatusBar {}
+            ShareDialog {}
         }
     }
 }

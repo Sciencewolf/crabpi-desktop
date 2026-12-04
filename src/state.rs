@@ -1,6 +1,6 @@
 use crate::api::{
     delete::delete_file,
-    download::download_file,
+    download::{download_file, file_url},
     files::{FileEntry, get_all_files},
     rename::rename_file,
     sys::{SysEntry, get_sys_info},
@@ -25,6 +25,7 @@ pub struct AppState {
     pub status: Signal<Status>,
     pub load_error: Signal<Option<String>>,
     pub online: Signal<Option<bool>>,
+    pub share: Signal<Option<(String, String)>>,
 }
 
 impl AppState {
@@ -35,6 +36,7 @@ impl AppState {
             status: Signal::new(Status::Idle),
             load_error: Signal::new(None),
             online: Signal::new(None),
+            share: Signal::new(None),
         }
     }
 
@@ -140,6 +142,25 @@ impl AppState {
                     .set(Status::Failed(format!("Rename failed: {e}"))),
             }
         });
+    }
+
+    pub fn share(mut self, name: String) {
+        match file_url(&name) {
+            Ok(url) => {
+                let url = url.to_string();
+                self.copy_link(&url);
+                self.share.set(Some((name, url)));
+            }
+            Err(e) => self.status.set(Status::Failed(format!("Share failed: {e}"))),
+        }
+    }
+
+    pub fn copy_link(mut self, url: &str) {
+        let copied = arboard::Clipboard::new().and_then(|mut c| c.set_text(url.to_string()));
+        match copied {
+            Ok(()) => self.status.set(Status::Done("Link copied to clipboard".to_string())),
+            Err(e) => self.status.set(Status::Failed(format!("Could not copy link: {e}"))),
+        }
     }
 
     pub fn delete(mut self, name: String) {
